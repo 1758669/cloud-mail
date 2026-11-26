@@ -4,6 +4,7 @@ export const email = sqliteTable('email', {
 	emailId: integer('email_id').primaryKey({ autoIncrement: true }),
 	sendEmail: text('send_email'),
 	name: text('name'),
+	senderEmail: text('sender_email').default('').notNull(),
 	replyTo: text('reply_to').notNull().default('[]'),
 	accountId: integer('account_id').notNull(),
 	userId: integer('user_id').notNull(),
