@@ -3,7 +3,8 @@ import { email } from './email/email';
 import userService from './service/user-service';
 import verifyRecordService from './service/verify-record-service';
 import emailService from './service/email-service';
-import kvObjService from './service/kv-obj-service';
+import r2Service from './service/r2-service';
+export { MailHub } from './websocket/hub';
 import oauthService from './service/oauth-service';
 import analysisService from './service/analysis-service';
 export default {
@@ -17,9 +18,10 @@ export default {
 			return app.fetch(req, env, ctx);
 		}
 
-		 if (['/static/','/attachments/'].some(p => url.pathname.startsWith(p))) {
-			 return await kvObjService.toObjResp( { env }, url.pathname.substring(1));
-		 }
+		const key = url.pathname.replace(/^\/(?:oss\/)?/, '');
+		if (['static/', 'attachments/'].some(prefix => key.startsWith(prefix))) {
+			return await r2Service.toObjResp({ env }, key) || new Response('Not Found', { status: 404 });
+		}
 
 		return env.assets.fetch(req);
 	},

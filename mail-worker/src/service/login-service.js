@@ -200,6 +200,13 @@ const loginService = {
 	},
 
 	async login(c, params, noVerifyPwd = false) {
+		// The old UI cannot present the newer login challenge. Preserve its policy.
+		if (!noVerifyPwd) {
+			const exists = await c.env.db.prepare("SELECT 1 FROM pragma_table_info('setting') WHERE name='login_verify'").first();
+			if (exists && await c.env.db.prepare('SELECT login_verify FROM setting LIMIT 1').first('login_verify') !== 1) {
+				throw new BizError('Login unavailable while recovering the service.', 503);
+			}
+		}
 
 		const { email, password } = params;
 
@@ -226,7 +233,7 @@ const loginService = {
 		}
 
 		const uuid = uuidv4();
-		const jwt = await JwtUtils.generateToken(c,{ userId: userRow.userId, token: uuid });
+		const jwt = await JwtUtils.generateToken(c,{ userId: userRow.userId, token: uuid, gen: constant.AUTH_GEN });
 
 		let authInfo = await c.env.kv.get(KvConst.AUTH_INFO + userRow.userId, { type: 'json' });
 

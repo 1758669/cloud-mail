@@ -33,6 +33,10 @@ const settingService = {
 		}
 
 		let domainList = c.env.domain;
+		// v3.6 omits the old CDN domain in its shared cache. Do not rewrite that cache.
+		if (setting.r2Domain === '' && setting.loginVerify !== undefined) {
+			setting.r2Domain = await c.env.db.prepare('SELECT r2_domain FROM setting LIMIT 1').first('r2_domain') || '';
+		}
 
 		if (typeof domainList === 'string') {
 			try {

@@ -1,4 +1,5 @@
 const constant = {
+	AUTH_GEN: 1,
 	TOKEN_HEADER: 'Authorization',
 	JWT_UID: 'user_id:',
 	JWT_TOKEN: 'token:',
